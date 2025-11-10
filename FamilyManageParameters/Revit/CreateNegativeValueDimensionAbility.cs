@@ -16,12 +16,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
     [Transaction(TransactionMode.Manual)]
     public class CreateNegativeValueDimensionAbility : IExternalCommand
     {
-        private static List<AddableParameterData> _addableParameterDatas =
-            [
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>", AssociateGuid = Guid.Empty }, //0
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>.Расч", AssociateGuid = Guid.Empty }, //1
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>.Расч'", AssociateGuid = Guid.Empty }, //2
-            ];
+        public static List<AddableParameterData> AddableParameterDatas;
+
 
         private FamilyManager _fm;
 
@@ -111,7 +107,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 ParameterType parType = ParameterType.Length;
                 int index = _existParameters.Count - 1;
                 
-                for (int i = 0; i < _addableParameterDatas.Count(); i++)
+                for (int i = 0; i < AddableParameterDatas.Count(); i++)
                 {
                     switch (i)
                     {
@@ -126,10 +122,10 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 
                     }
 
-                    _addableParameterDatas[i].FamParameter = GetOrCreateFamilyParameter(_addableParameterDatas[i].FullName, parGroup, parType, true);
-                    if (_existParNames.Contains(_addableParameterDatas[i].DefName))
-                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == _addableParameterDatas[i].DefName));
-                    _reorderedParameters.Insert(index, _addableParameterDatas[i].FamParameter);
+                    AddableParameterDatas[i].FamParameter = GetOrCreateFamilyParameter(AddableParameterDatas[i].FullName, parGroup, parType, true);
+                    if (_existParNames.Contains(AddableParameterDatas[i].DefName))
+                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == AddableParameterDatas[i].DefName));
+                    _reorderedParameters.Insert(index, AddableParameterDatas[i].FamParameter);
                 }
 
                 //Сортировка
@@ -141,7 +137,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 string description;
                 double value;
 
-                for (int i = 0; i < _addableParameterDatas.Count(); i++)
+                for (int i = 0; i < AddableParameterDatas.Count(); i++)
                 {
                     formula = null;
                     description = null;
@@ -154,17 +150,17 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             value = _selectedDim.Value == null ? 0 : (double)_selectedDim.Value;
                             break;
                         case 1:
-                            formula = $@"if(0 = 1, 0, abs({_addableParameterDatas[0].DefName}))";
+                            formula = $@"if(0 = 1, 0, abs({AddableParameterDatas[0].DefName}))";
                             break;
                         case 2:
-                            formula = $@"if({_addableParameterDatas[0].DefName} < 0, 2, 0) * {_addableParameterDatas[1].DefName}";
+                            formula = $@"if({AddableParameterDatas[0].DefName} < 0, 2, 0) * {AddableParameterDatas[1].DefName}";
                             break;
                     }
 
                     
-                    _fm.SetFormula(_addableParameterDatas[i].FamParameter, formula);
-                    if (!string.IsNullOrEmpty(description)) _fm.SetDescription(_addableParameterDatas[i].FamParameter, description);
-                    if (value != 0) _fm.Set(_addableParameterDatas[i].FamParameter, value);
+                    _fm.SetFormula(AddableParameterDatas[i].FamParameter, formula);
+                    if (!string.IsNullOrEmpty(description)) _fm.SetDescription(AddableParameterDatas[i].FamParameter, description);
+                    if (value != 0) _fm.Set(AddableParameterDatas[i].FamParameter, value);
                 }
 
                 //Создание контр-плоскости
@@ -186,8 +182,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 _doc.Delete(_selectedDim.Id);
 
                 //Взаимосвязь параметров с переопределенными размерами (ассоциация)
-                _straightDim.FamilyLabel = _addableParameterDatas[1].FamParameter;
-                _counterDim.FamilyLabel = _addableParameterDatas[2].FamParameter;
+                _straightDim.FamilyLabel = AddableParameterDatas[1].FamParameter;
+                _counterDim.FamilyLabel = AddableParameterDatas[2].FamParameter;
 
 
                 tx.Commit();
