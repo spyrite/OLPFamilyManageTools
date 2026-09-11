@@ -26,10 +26,9 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
         /// <param name="isInstance">True — экземпляр, false — тип.</param>
         /// <param name="isExist">True — параметр существовал, false — создан заново.</param>
         /// <returns>Объект FamilyParameter.</returns>
-        public static FamilyParameter GetOrCreateFamilyParameter(this FamilyManager fm, string inputStr, 
-            BuiltInParameterGroup parGroup, ParameterType parType, bool isInstance, out bool isExist)
+        public static FamilyParameter GetOrCreateFamilyParameter(this FamilyManager fm, string inputStr, BuiltInParameterGroup parGroup, ParameterType parType, bool isInstance, out bool isExist)
         {
-            if (Guid.TryParse(inputStr, out Guid guid))
+            /*if (Guid.TryParse(inputStr, out Guid guid))
             {
                 ExternalDefinition extDef = FamilyParameterData.GetExternalDefinition(guid);
                 List<Guid> existParGuids = [.. fm.GetParameters().Where(p => p.IsShared).Select(p => p.GUID)];
@@ -42,6 +41,24 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
                 List<string> existParNames = [.. fm.GetParameters().Select(p => p.Definition.Name)];
                 isExist = existParNames.Contains(inputStr);
                 return isExist ? fm.get_Parameter(inputStr) 
+                    : fm.AddParameter(inputStr, parGroup, parType, isInstance);
+            }*/
+
+            // Оптимизация: получаем все параметры один раз перед циклом
+            List<FamilyParameter> allParameters = [.. fm.GetParameters()];
+            List<Guid> existParGuids = [.. allParameters.Where(p => p.IsShared).Select(p => p.GUID)];
+            List<string> existParNames = [.. allParameters.Select(p => p.Definition.Name)];
+
+            if (Guid.TryParse(inputStr, out Guid guid))
+            {
+                isExist = existParGuids.Contains(guid);
+                return isExist ? fm.get_Parameter(guid)
+                    : fm.AddParameter(FamilyParameterData.GetExternalDefinition(guid), parGroup, isInstance);
+            }
+            else
+            {
+                isExist = existParNames.Contains(inputStr);
+                return isExist ? fm.get_Parameter(inputStr)
                     : fm.AddParameter(inputStr, parGroup, parType, isInstance);
             }
         }
@@ -56,7 +73,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
         /// <returns>Объект FamilyParameter.</returns>
         public static FamilyParameter GetOrCreateFamilyParameter(this FamilyManager fm, FamilyParameterData fpd, out bool isExist)
         {
-            if (fpd.ExternalDefinition != null)
+            /*if (fpd.ExternalDefinition != null)
             {
                 List<Guid> existParGuids = [.. fm.GetParameters().Where(p => p.IsShared).Select(p => p.GUID)];
                 isExist = existParGuids.Contains(fpd.ExternalDefinition.GUID);
@@ -68,6 +85,30 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
                 List<string> existParNames = [.. fm.GetParameters().Select(p => p.Definition.Name)];
                 isExist = existParNames.Contains(fpd.NameCreation);
                 return isExist ? fm.get_Parameter(fpd.NameCreation) 
+                    : fm.AddParameter(fpd.NameCreation, fpd.ParGroup, fpd.ParType, fpd.IsInstance);
+            }*/
+
+            // Оптимизация: получаем все параметры один раз и кэшируем в словари для быстрого поиска O(1)
+            List<FamilyParameter> allParameters = [.. fm.GetParameters()];
+            Dictionary<Guid, FamilyParameter> sharedParamsByGuid = [];
+            Dictionary<string, FamilyParameter> paramsByName = [];
+
+            foreach (FamilyParameter par in allParameters)
+            {
+                if (par.IsShared && par.GUID != Guid.Empty) sharedParamsByGuid[par.GUID] = par;
+                paramsByName[par.Definition.Name] = par;
+            }
+
+            if (fpd.ExternalDefinition != null)
+            {
+                isExist = sharedParamsByGuid.ContainsKey(fpd.ExternalDefinition.GUID);
+                return isExist ? sharedParamsByGuid[fpd.ExternalDefinition.GUID]
+                    : fm.AddParameter(fpd.ExternalDefinition, fpd.ParGroup, fpd.IsInstance);
+            }
+            else
+            {
+                isExist = paramsByName.ContainsKey(fpd.NameCreation);
+                return isExist ? paramsByName[fpd.NameCreation]
                     : fm.AddParameter(fpd.NameCreation, fpd.ParGroup, fpd.ParType, fpd.IsInstance);
             }
         }
