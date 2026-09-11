@@ -1,5 +1,4 @@
-﻿using Autodesk.Revit.ApplicationServices;
-using Autodesk.Revit.Attributes;
+﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using OLPFamilyManageTools.FamilyManageParameters.Customs;
@@ -8,6 +7,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Windows;
+
+using Application = Autodesk.Revit.ApplicationServices.Application;
+using SaveOptions = Autodesk.Revit.DB.SaveOptions;
 
 namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 {
@@ -59,8 +62,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                     return Result.Failed;
                 }
 
-                SaveAsOptions saveOptions = new() { OverwriteExistingFile = true };
-                _doc.SaveAs(_targetFamilyPath, saveOptions);
+                SaveAsOptions saveAsOptions = new() { OverwriteExistingFile = true  };
+                _doc.SaveAs(_targetFamilyPath, saveAsOptions);
             }
 
             if (!FamilyParameterData.InitializeForShared(_doc, SharedParametersFilenames.OLP2019))
@@ -106,6 +109,11 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 
                 tx.Commit();
             }
+
+            _doc.Save(new SaveOptions());
+            _doc.Close();
+
+            MessageBox.Show("Файл семейства успешно обновлен");
 
             return Result.Succeeded;
         }

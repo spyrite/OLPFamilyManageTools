@@ -1,5 +1,4 @@
-﻿using Autodesk.Revit.ApplicationServices;
-using Autodesk.Revit.Attributes;
+﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using OLPFamilyManageTools.FamilyManageParameters.Customs;
@@ -10,6 +9,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using Application = Autodesk.Revit.ApplicationServices.Application;
+
+using static Autodesk.Revit.DB.BuiltInParameterGroup;
 
 namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 {
@@ -70,7 +71,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
             #region Чтение параметров из семейства
             if (File.Exists(_familyWithParametersPath))
             {
-                _famParDoc = _app.OpenDocumentFile(ModelPathUtils.ConvertUserVisiblePathToModelPath(_familyWithParametersPath), new OpenOptions());
+                _famParDoc = _app.OpenDocumentFile(ModelPathUtils.ConvertUserVisiblePathToModelPath(_familyWithParametersPath), 
+                    new OpenOptions() { AllowOpeningLocalByWrongUser = true });
                 if (_famParDoc == null)
                 {
                     message = "Не удалось открыть семейство по пути: " + _familyWithParametersPath;
@@ -94,6 +96,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 message = $"Ошибка при чтении параметров из семейства:\n\n{ex.Message}";
                 return Result.Failed;
             }
+            _famParDoc.Close();
 
             #endregion
 
@@ -101,75 +104,98 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
             //Параметры, которые добавляются всегда
             _addableParameterDatas = 
                 [
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_RowHeight), false),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_RowHeight), PG_GRAPHICS, false),
 
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameKM), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_SheetReference), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceКМ), true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name), PG_TEXT, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameKM), PG_TEXT, true)
+                    { Formula = $"if(0 = 1, \"\", {_fm.get_Parameter(Guid.Parse(RevitParameters.ADSK_Identity_Name))?.Definition.Name
+                    ?? _allOrderedParameterDatas.Find(d => d.Guid.ToString() == RevitParameters.ADSK_Identity_Name).NameCreation })"},
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_SheetReference), PG_TEXT, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceКМ), PG_TEXT, true)
+                    { Formula = $"if(0 = 1, \"\", {_fm.get_Parameter(Guid.Parse(RevitParameters.ADSK_Identity_SheetReference))?.Definition.Name
+                    ?? _allOrderedParameterDatas.Find(d => d.Guid.ToString() == RevitParameters.ADSK_Identity_SheetReference).NameCreation })"},
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceItem), PG_TEXT, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameItem), PG_TEXT, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceConstr), PG_TEXT, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameConstr), PG_TEXT, true),
 
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceItem), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameItem), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_SheetReferenceConstr), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_NameConstr), true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_SheetSet), PG_GENERAL, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_Level), PG_GENERAL, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_BuildingSection), PG_GENERAL, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Building), PG_GENERAL, true),
 
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_SheetSet), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_Level), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.OLP_Identity_BuildingSection), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Building), true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mass), PG_DATA, false),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_MainItemElement), PG_DATA, true)
+                    { DefaultValue = "0" },
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_MainConstrElement), PG_DATA, true)
+                    { DefaultValue = "0" },
 
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_ElemTypeKM), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_MassCountType), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_MainItemElement), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_MainConstrElement), true),
-
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_Item), true),
-                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_Construction), true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_Item), PG_IDENTITY_DATA, true),
+                    new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_Construction), PG_IDENTITY_DATA, true),
                 ];
 
             //Параметры, добавляемые по сущности семейства
             switch (_familyKind)
             {
                 case FamilyKind.Fasteners:
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Amount), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Short), false));
+                case FamilyKind.MultiFasteners:
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Amount), PG_COUPLER_ARRAY, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Short), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters), PG_DATA, true)
+                    { Formula = "0 = 1" });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_ElemTypeKM), PG_DATA, true)
+                    { Formula = "70" });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_MassCountType), PG_DATA, true)
+                    { Formula = $"if({_fm.get_Parameter(Guid.Parse(RevitParameters.ADSK_Mass))?.Definition.Name
+                    ?? _allOrderedParameterDatas.Find(d => d.Guid.ToString() == RevitParameters.ADSK_Mass).NameCreation } > 0, 4, 0)"});
                     break;
 
                 case FamilyKind.SteelDetails:
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_StructureProfile), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Prefix), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Text1), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material_Reference), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_StructureGrouping), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.OLP_MassPerSquare), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_MassPerLength), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mass), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_ElemTakeoff), true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_StructureProfile), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Prefix), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Text1), PG_TEXT, false));
+
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material), PG_MATERIALS, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material_Reference), PG_MATERIALS, false));
+
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters), PG_DATA, true)
+                    { DefaultValue = _fm.get_Parameter(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters)) == null ? "0" : null });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_ElemTypeKM), PG_DATA, true)
+                    { Formula = "4" });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_StructureGrouping), PG_DATA, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_MassCountType), PG_DATA, true)
+                    { Formula = "4" });
+                    
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_MassPerLength), PG_DATA, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_ElemTakeoff), PG_IDENTITY_DATA, true));
                     break;
 
                 case FamilyKind.MultiSteelDetails:
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Amount), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_StructureProfile), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Prefix), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Text1), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material_Reference), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_StructureGrouping), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.OLP_MassPerSquare), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_MassPerLength), true));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mass), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_ElemTakeoff), true));
-                    break;
-
-                case FamilyKind.MultiFasteners:
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Amount), false));
-                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Short), false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Amount), PG_COUPLER_ARRAY, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_StructureProfile), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Prefix), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Identity_Name_Text1), PG_TEXT, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material), PG_MATERIALS, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Material_Reference), PG_MATERIALS, false));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters), PG_DATA, true)
+                    { DefaultValue = _fm.get_Parameter(Guid.Parse(RevitParameters.ADSK_Dims_InRunningMeters)) == null ? "0" : null });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_ElemTypeKM), PG_DATA, true)
+                    { Formula = "40" });
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_StructureGrouping), PG_DATA, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Data_MassCountType), PG_DATA, true)
+                    { Formula = "4" });
+                    
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_MassPerLength), PG_DATA, true));
+                    _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.ADSK_Mark_ElemTakeoff), PG_IDENTITY_DATA, true));
                     break;
             }
 
+            if (_doc.Title.Contains("Пластина"))
+                _addableParameterDatas.Add(new FamilyParameterData(Guid.Parse(RevitParameters.OLP_MassPerSquare), PG_DATA, true));
+
             #endregion
+
+            Dictionary<string, BuiltInParameterGroup> regroupMap = _allOrderedParameterDatas.ToDictionary(d => d.Guid.ToString(), d => d.ParGroup);
 
             using (Transaction tx = new(_doc, "OLP: Добавление общих параметров"))
             {
@@ -177,18 +203,31 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 
                 foreach (FamilyParameterData data in _addableParameterDatas)
                 {
-                    _fm.GetOrCreateFamilyParameter(data, out bool isExist);
+                    data.FamParameter = _fm.GetOrCreateFamilyParameter(data, out bool isExist);
                     if (isExist) _existParameterDatas.Add(data);
+                    if (!string.IsNullOrEmpty(data.DefaultValue)) _fm.SetParameterDefaultValue(data.FamParameter, data.DefaultValue);
+                    if (!string.IsNullOrEmpty(data.Formula))  _fm.SetFormula(data.FamParameter, data.Formula);
                 }
 
                 //Корректировка групп и финальная сортировка
-                _fm.RegroupParameters(_existParameterDatas.ToDictionary(d => d.Guid.ToString(), d => d.ParGroup));
+                _fm.RegroupParameters(regroupMap);
                 _fm.ReorderParametersByNameList([.. _allOrderedParameterDatas.Select(d => d.NameCreation)]);
+
+                FamilyParameter tablePar = _fm.get_Parameter("ТВ");
+                if (tablePar != null)
+                {
+                    tablePar = _fm.ReplaceParameter(tablePar, 
+                        FamilyParameterData.GetExternalDefinition(Guid.Parse(RevitParameters.OLP_Sheet_Comment)), INVALID, false);
+                    _fm.ReplaceParameter(tablePar, "LT", INVALID, false);
+                    _doc.Delete(new FilteredElementCollector(_doc).OfClass(typeof(SharedParameterElement))
+                        .Cast<SharedParameterElement>().First(s => s.GuidValue.ToString() == RevitParameters.OLP_Sheet_Comment).Id);
+                }    
 
                 tx.Commit();
             }
 
-            if (_existParameterDatas.Any()) MessageBox.Show("Cледующие параметры уже существуют:\n\n" + string.Join("\n", _addableParameterDatas.Select(d => d.NameCreation)), "Предупреждение");
+            if (_existParameterDatas.Any()) MessageBox.Show("Cледующие параметры уже существуют:\n\n" 
+                + string.Join("\n", _existParameterDatas.Select(d => d.NameCreation).ToList()), "Предупреждение");
 
             return Result.Succeeded;
         }

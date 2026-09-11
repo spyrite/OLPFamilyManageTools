@@ -412,6 +412,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 69ae80c5-66fc-45c1-8b49-b66a5a488e52.
+        /// </summary>
+        internal static string OLP_Sheet_Comment {
+            get {
+                return ResourceManager.GetString("OLP_Sheet_Comment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на 9b679ab7-ea2e-49ce-90ab-0549d5aa36ff.
         /// </summary>
         internal static string p_Dims_Diameter {

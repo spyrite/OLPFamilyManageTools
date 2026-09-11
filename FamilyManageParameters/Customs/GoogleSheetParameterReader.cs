@@ -43,7 +43,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
                 if (!string.IsNullOrEmpty(columnA) && string.IsNullOrEmpty(columnB))
                     currentParGroupName = columnA;
                 else if (!string.IsNullOrEmpty(columnA) && !string.IsNullOrEmpty(columnB))
-                    result.Add(new FamilyParameterData(columnA, currentParGroupName));
+                    result.Add(new FamilyParameterData(columnA, currentParGroupName, false));
             }
             return result;
         }

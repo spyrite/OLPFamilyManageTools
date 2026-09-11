@@ -100,6 +100,20 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Customs
             }
         }
 
+        public static void SetParameterDefaultValue(this FamilyManager fm, FamilyParameter par, string value)
+        {
+            switch (par.Definition.ParameterType)
+            {
+                case ParameterType.YesNo when int.TryParse(value, out int intValue):
+                    fm.Set(par, intValue);
+                    break;
+                default:
+                    fm.SetValueString(par, value);
+                    break;
+            }
+            
+        }
+
 #endif
         /// <summary>
         /// Сортирует параметры согласно порядку из списка имен

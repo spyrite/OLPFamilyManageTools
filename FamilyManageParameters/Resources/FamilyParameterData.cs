@@ -81,6 +81,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources
             }
             set => _nameCreation = value;
         }
+        public string DefaultValue { get; set; }
+        public string Formula { get; set; }
 
         //Конструкторы
         public FamilyParameterData(FamilyParameterDataMode dataMode)
@@ -102,33 +104,38 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources
             }
         }
 
-        public FamilyParameterData(Guid guid, bool isInstance)
+        public FamilyParameterData(Guid guid, BuiltInParameterGroup parGroup, bool isInstance)
         {
             _dataMode = FamilyParameterDataMode.NotDefined;
             ExternalDefinition = GetExternalDefinition(guid);
             Guid = guid;
-            ParGroup = FamilyStandardParameters.Groups[guid.ToString()];
+            NameCreation = ExternalDefinition?.Name ?? string.Empty;
+            ParGroup = parGroup;
+            ParType = ExternalDefinition?.ParameterType ?? ParameterType.Text;
             IsInstance = isInstance;
-            
         }
 
-        public FamilyParameterData(string name, string parGroupName)
+        public FamilyParameterData(string name, string parGroupName, bool isInstance)
         {
             _dataMode = FamilyParameterDataMode.NotDefined;
             ExternalDefinition = GetExternalDefinition(name);
+            Guid = ExternalDefinition?.GUID ?? Guid.Empty;
             NameCreation = name;
             ParGroup = GetBuiltInParameterGroup(parGroupName);
+            ParType = ExternalDefinition?.ParameterType ?? ParameterType.Text;
+            IsInstance = isInstance;
         }
 
         public FamilyParameterData(FamilyParameter famPar)
         {
+            _dataMode = FamilyParameterDataMode.NotDefined;
             FamParameter = famPar;
+            ExternalDefinition = famPar.IsShared ? GetExternalDefinition(famPar.GUID) : null;
+            Guid = famPar.IsShared ? famPar.GUID : Guid.Empty;
+            NameCreation = ExternalDefinition != null ? ExternalDefinition.Name : famPar.Definition.Name;
             ParGroup = famPar.Definition.ParameterGroup;
             ParType = famPar.Definition.ParameterType;
             IsInstance = famPar.IsInstance;
-            Guid = famPar.IsShared ? famPar.GUID : Guid.Empty;
-            ExternalDefinition = famPar.IsShared ? GetExternalDefinition(famPar.GUID) : null;
-            NameCreation = ExternalDefinition != null ? ExternalDefinition.Name : famPar.Definition.Name;
         }
 
         public static bool InitializeForShared(Document doc, string sharedParametersFilename)
@@ -150,7 +157,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources
             => _extDefinitions?.Find(d => d.Name == parameterName);
 
         public static Guid GetGuidByName(string parameterName)
-            => _extDefinitions?.Find(d => d.Name == parameterName).GUID ?? Guid.Empty;
+            => _extDefinitions?.Find(d => d.Name == parameterName)?.GUID ?? Guid.Empty;
 
         public static BuiltInParameterGroup GetBuiltInParameterGroup(string parGroupName)
             => _groupNameGroupMapping.TryGetValue(parGroupName, out BuiltInParameterGroup group) ? group : BuiltInParameterGroup.INVALID;

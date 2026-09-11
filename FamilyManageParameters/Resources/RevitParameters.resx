@@ -521,4 +521,8 @@
     <value>f194bf60-b880-4217-b793-1e0c30dda5e9</value>
     <comment>Наименование краткое</comment>
   </data>
+  <data name="OLP_Sheet_Comment" xml:space="preserve">
+    <value>69ae80c5-66fc-45c1-8b49-b66a5a488e52</value>
+    <comment>OLP_Ш_Примечание</comment>
+  </data>
 </root>
