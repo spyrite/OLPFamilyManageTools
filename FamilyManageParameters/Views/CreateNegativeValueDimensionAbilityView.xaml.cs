@@ -5,8 +5,6 @@ using OLPFamilyManageTools.FamilyManageParameters.ViewModels;
 using System;
 using System.Windows;
 
-using static OLPFamilyManageTools.FamilyManageParameters.Resources.Datas;
-
 namespace OLPFamilyManageTools.FamilyManageParameters.Views
 {
     public partial class CreateNegativeValueDimensionAbilityView : MetroWindow
@@ -24,9 +22,9 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Views
 
             CreateNegativeValueDimensionAbility.AddableParameterDatas =
             [
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>", AssociateGuid = Guid.Empty }, //0
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>.Расч", AssociateGuid = Guid.Empty }, //1
-                new AddableParameterData(AddableParameterDataMode.ForNegativeValueDim) { PartName = "<...>.Расч'", AssociateGuid = Guid.Empty }, //2
+                new FamilyParameterData(FamilyParameterDataMode.ForNegativeValueDim) { NamePart = "<...>", AssociateGuid = Guid.Empty }, //0
+                new FamilyParameterData(FamilyParameterDataMode.ForNegativeValueDim) { NamePart = "<...>.Расч", AssociateGuid = Guid.Empty }, //1
+                new FamilyParameterData(FamilyParameterDataMode.ForNegativeValueDim) { NamePart = "<...>.Расч'", AssociateGuid = Guid.Empty }, //2
             ];
 
 

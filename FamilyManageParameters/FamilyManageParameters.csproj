@@ -141,12 +141,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="BIMPlugins.Bars" Version="2.0.1" />
     <PackageReference Include="MahApps.Metro" Version="1.6.5" />
     <PackageReference Include="Prism.Wpf" Version="8.1.97" />
     <PackageReference Include="Revit_All_Main_Versions_API_x64" Version="$(RevitVersion).*" IncludeAssets="build; compile" PrivateAssets="All" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Properties\AddOLPSharedParameters.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AddOLPSharedParameters.settings</DependentUpon>
+    </Compile>
     <Compile Update="Properties\AddPartialSchedulePars.Designer.cs">
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <AutoGen>True</AutoGen>
@@ -156,6 +163,11 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <AutoGen>True</AutoGen>
       <DependentUpon>CreateNegativeValueDimensionAbility.settings</DependentUpon>
+    </Compile>
+    <Compile Update="Properties\FamilyManageParameters.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>FamilyManageParameters.settings</DependentUpon>
     </Compile>
     <Compile Update="Resources\FamilyParameterDescriptions.Designer.cs">
       <DesignTime>True</DesignTime>
@@ -190,6 +202,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Properties\AddOLPSharedParameters.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>AddOLPSharedParameters.Designer.cs</LastGenOutput>
+    </None>
     <None Update="Properties\AddPartialSchedulePars.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>AddPartialSchedulePars.Designer.cs</LastGenOutput>
@@ -197,6 +213,10 @@
     <None Update="Properties\CreateNegativeValueDimensionAbility.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>CreateNegativeValueDimensionAbility.Designer.cs</LastGenOutput>
+    </None>
+    <None Update="Properties\FamilyManageParameters.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>FamilyManageParameters.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
 

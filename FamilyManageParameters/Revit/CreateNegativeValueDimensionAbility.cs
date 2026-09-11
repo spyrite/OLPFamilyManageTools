@@ -9,14 +9,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using static OLPFamilyManageTools.FamilyManageParameters.Properties.CreateNegativeValueDimensionAbility;
-using static OLPFamilyManageTools.FamilyManageParameters.Resources.Datas;
 
 namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 {
     [Transaction(TransactionMode.Manual)]
     public class CreateNegativeValueDimensionAbility : IExternalCommand
     {
-        public static List<AddableParameterData> AddableParameterDatas;
+        public static List<FamilyParameterData> AddableParameterDatas;
 
 
         private FamilyManager _fm;
@@ -117,14 +116,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
                         case 1:
                         case 2:
+                            parGroup = BuiltInParameterGroup.INVALID;
                             index = _existParameters.FindLastIndex(par => par.Definition.ParameterGroup == parGroup);
                             break;
 
                     }
 
-                    AddableParameterDatas[i].FamParameter = GetOrCreateFamilyParameter(AddableParameterDatas[i].FullName, parGroup, parType, true);
-                    if (_existParNames.Contains(AddableParameterDatas[i].DefName))
-                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == AddableParameterDatas[i].DefName));
+                    AddableParameterDatas[i].FamParameter = _fm.GetOrCreateFamilyParameter(AddableParameterDatas[i].NameCreation, parGroup, parType, true, out _);
+                    if (_existParNames.Contains(AddableParameterDatas[i].NameDef))
+                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == AddableParameterDatas[i].NameDef));
                     _reorderedParameters.Insert(index, AddableParameterDatas[i].FamParameter);
                 }
 
@@ -150,10 +150,10 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             value = _selectedDim.Value == null ? 0 : (double)_selectedDim.Value;
                             break;
                         case 1:
-                            formula = $@"if(0 = 1, 0, abs({AddableParameterDatas[0].DefName}))";
+                            formula = $@"if(0 = 1, 0, abs({AddableParameterDatas[0].NameDef}))";
                             break;
                         case 2:
-                            formula = $@"if({AddableParameterDatas[0].DefName} < 0, 2, 0) * {AddableParameterDatas[1].DefName}";
+                            formula = $@"if({AddableParameterDatas[0].NameDef} < 0, 2, 0) * {AddableParameterDatas[1].NameDef}";
                             break;
                     }
 
@@ -179,12 +179,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                     new List<Reference>() { _startReferencePlane.GetReference(), _counterEndReferencePlane.GetReference() }.ToReferenceArray());
                 _counterDim = _doc.FamilyCreate.NewDimension(_doc.ActiveView, _selectedDim.Curve.CreateTransformed(movement) as Line,
                     new List<Reference>() { _endReferencePlane.GetReference(), _counterEndReferencePlane.GetReference() }.ToReferenceArray());
+                double selectedDimValue = _selectedDim.Value ?? 0;
                 _doc.Delete(_selectedDim.Id);
 
                 //Взаимосвязь параметров с переопределенными размерами (ассоциация)
+                _fm.Set(AddableParameterDatas[0].FamParameter, 0);
                 _straightDim.FamilyLabel = AddableParameterDatas[1].FamParameter;
                 _counterDim.FamilyLabel = AddableParameterDatas[2].FamParameter;
-
+                _fm.Set(AddableParameterDatas[0].FamParameter, selectedDimValue);
+                _fm.Set(AddableParameterDatas[0].FamParameter, selectedDimValue);
 
                 tx.Commit();
             }
@@ -203,22 +206,6 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
         {
             public bool AllowElement(Element elem) => _refPlanes.Select(r => r.Id).Contains(elem.Id);
             public bool AllowReference(Reference reference, XYZ position) => false;
-        }
-
-        private FamilyParameter GetOrCreateFamilyParameter(string inputStr, BuiltInParameterGroup parGroup, ParameterType parType, bool isIntance)
-        {
-            if (Guid.TryParse(inputStr, out _))
-            {
-                FamilyParameterData fpd = FamilyStandardParameters.GetFPDOfGuid(inputStr, isIntance);
-                if (_existParNames.Contains(fpd.ExternalDefinition.Name)) return _fm.get_Parameter(fpd.ExternalDefinition);
-                else return _fm.AddParameter(fpd.ExternalDefinition, parGroup, isIntance);
-            }
-            else
-            {
-                if (_existParNames.Contains(inputStr)) return _fm.get_Parameter(inputStr);
-                else return _fm.AddParameter(inputStr, parGroup, parType, isIntance);
-            }
-
         }
     }
 }

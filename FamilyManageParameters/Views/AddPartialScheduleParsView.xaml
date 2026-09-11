@@ -8,7 +8,7 @@
         xmlns:viewmodels="clr-namespace:OLPFamilyManageTools.FamilyManageParameters.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewmodels:AddPartialScheduleParsVM}"
-        Title="Открепление элемента от общего состава по спецификациям" Height="340" 
+        Title="Открепление элемента от общего состава по спецификациям" Height="360" 
         Width="700"
         ShowInTaskbar="False" WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
@@ -31,7 +31,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="130"/>
             <RowDefinition/>
-            <RowDefinition Height="50"/>
+            <RowDefinition Height="70"/>
         </Grid.RowDefinitions>
 
         <GroupBox Grid.Row="0"
@@ -239,21 +239,44 @@
 
         </Grid>
 
-        <Grid Grid.Row="4" Grid.ColumnSpan="2">
+        <Grid Grid.Row="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="240"/>
             </Grid.ColumnDefinitions>
 
-            <Button Grid.Column="0"
+            <StackPanel Grid.Column="0"
+                        Orientation="Vertical"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center">
+                <CheckBox Content="Переопределять формулы Главной детали изделия"
+                          IsChecked="{Binding DefaultAllowSetMainItemElementFormula}"
+                          Margin="10,5,10,5"/>
+                <CheckBox Content="Переопределять формулы Главной детали конструкции"
+                          IsChecked="{Binding DefaultAllowSetMainElementFormula}"
+                          Margin="10,5,10,5"/>
+
+            </StackPanel>
+
+
+            <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center">
+
+            <Button Width="100"
                     Content="OK"
-                    Margin="20,10,20,10"
+                    Margin="10,10,5,10"
                     Click="OK_Button_Click"
                     IsDefault="True"/>
-            <Button Grid.Column="1"
+            <Button Width="100"
                     Content="Отмена"
-                    Margin="20,10,20,10"
+                    Margin="5,10,10,10"
                     IsCancel="True"/>
+
+        </StackPanel>
+
+            
         </Grid>
 
     </Grid>

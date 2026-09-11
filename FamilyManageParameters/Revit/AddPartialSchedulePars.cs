@@ -1,21 +1,15 @@
 ﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using BIMPlugins.Bars;
+using OLPFamilyManageTools.FamilyManageParameters.Customs;
+using OLPFamilyManageTools.FamilyManageParameters.Resources;
 using OLPFamilyManageTools.FamilyManageParameters.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
-
-
-
-
-
-
-using static OLPFamilyManageTools.FamilyManageParameters.Resources.RevitParameters;
 using static OLPFamilyManageTools.FamilyManageParameters.Properties.AddPartialSchedulePars;
-using static OLPFamilyManageTools.FamilyManageParameters.Resources.Datas;
-using OLPFamilyManageTools.FamilyManageParameters.Resources;
+using static OLPFamilyManageTools.FamilyManageParameters.Resources.RevitParameters;
 
 
 namespace OLPFamilyManageTools.FamilyManageParameters.Revit
@@ -28,7 +22,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
         //значение - GUID параметра экземпляра вложенного семейства, с которым будет связан параметр родительского семейства.
         //"Guid.Empty" - взаимосвязь параметров устанавливаться не будет.
 
-        public static List<AddableParameterData> AddableParameterDatas;
+        public static List<FamilyParameterData> AddableParameterDatas;
 
 
         private FamilyManager _fm;
@@ -70,13 +64,14 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
             }
 
             //Инициализация
-            FamilyStandardParameters.InitializeForShared(_doc);
+            FamilyStandardParameters.InitializeForShared(_doc, SharedParametersFilenames.OLP2019);
             _fm = _doc.FamilyManager;
             _existParameters = [.. _fm.GetParameters() ];
             _existParNames = [.. _existParameters.Select(p => p.Definition.Name)];
             _reorderedParameters = [.. _fm.GetParameters()];
 
-            using (Transaction tx = new(_doc, "RevitOSA: Добавление параметров для отдельного специфицирования элемента"))
+            using (Transaction tx = new(_doc, "OLP: Добавление параметров для отдельного специфицирования элемента"))
+            using (var progressBar = new RevitProgressBar(true))
             {
                 tx.Start();
 
@@ -86,12 +81,19 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 #else 
                 BuiltInParameterGroup parGroup = BuiltInParameterGroup.PG_GENERAL;
                 ParameterType parType = ParameterType.Text;
-                int index = _existParameters.Count - 1;
-                List<int> j = [0, 0, 0, 0];
 #endif
+                int index = _existParameters.Count - 1;
+                List<int> j =
+                    [
+                        _existParameters.Any(par => par.Definition.ParameterGroup == BuiltInParameterGroup.PG_COUPLER_ARRAY) ? 0 : 1,
+                        _existParameters.Any(par => par.Definition.ParameterGroup == BuiltInParameterGroup.PG_TEXT) ? 0 : 1,
+                        _existParameters.Any(par => par.Definition.ParameterGroup == BuiltInParameterGroup.PG_DATA) ? 0 : 1,
+                        _existParameters.Any(par => par.Definition.ParameterGroup == BuiltInParameterGroup.PG_IDENTITY_DATA) ? 0 : 1,
+                    ];
 
                 //Добавление параметров, если они ещё не добавлены + сортировка по индексам
-                for (int i = 0; i < AddableParameterDatas.Count(); i++)
+
+                progressBar.Run($"Добавление параметров...", Enumerable.Range(0, AddableParameterDatas.Count()), (i) =>
                 {
                     switch (i)
                     {
@@ -102,10 +104,13 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             specTypeId = SpecTypeId.Boolean.YesNo;
 #else
                             parGroup = BuiltInParameterGroup.PG_COUPLER_ARRAY;
-                            parType = AddableParameterDatas[i].FullName.StartsWith("===") ? ParameterType.Text : ParameterType.YesNo;
+                            parType = AddableParameterDatas[i].NameCreation.StartsWith("===") ? ParameterType.Text : ParameterType.YesNo;
 #endif
+
                             index = _existParameters.FindIndex(par => par.Definition.ParameterGroup == parGroup) + j[0];
                             j[0]++;
+
+                            
                             break;
                         case int when i > 3 & i < 22:
 
@@ -116,8 +121,12 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             parGroup = BuiltInParameterGroup.PG_TEXT;
                             parType = ParameterType.Text;
 #endif
+
+
                             index = _existParameters.FindIndex(par => par.Definition.ParameterGroup == parGroup) + j[1];
                             j[1]++;
+
+
                             break;
                         case int when i > 21 & i < 27:
 #if R2023 || R2024 || R2025
@@ -125,12 +134,16 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             specTypeId = SpecTypeId.Boolean.YesNo;
 #else
                             parGroup = BuiltInParameterGroup.PG_DATA;
-                            parType = AddableParameterDatas[i].FullName.StartsWith("===") ? ParameterType.Text : ParameterType.YesNo;
+                            parType = AddableParameterDatas[i].NameCreation.StartsWith("===") ? ParameterType.Text : ParameterType.YesNo;
 #endif
-                            index = _existParameters.FindIndex(par => par.IsShared && par.GUID.ToString() == p_Mass) + 1;
+                            index = _existParameters.FindIndex(par => par.IsShared && par.GUID.ToString() == ADSK_Mass) + 1;
+
+
                             if (index == -1) index = _existParameters.FindIndex(par => par.Definition.ParameterGroup == parGroup) + 4;
                             index += j[2];
                             j[2]++;
+
+                                
                             break;
                         case int when i > 26:
 #if R2023 || R2024 || R2025
@@ -140,8 +153,10 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             parGroup = BuiltInParameterGroup.PG_IDENTITY_DATA;
                             parType = ParameterType.Text;
 #endif
+
                             index = _existParameters.FindIndex(par => par.Definition.ParameterGroup == parGroup) + j[3];
                             j[3]++;
+
                             break;
                     }
 
@@ -149,12 +164,12 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                     AddableParameterDatas.Add(GetOrCreateFamilyParameter(_addableParNames[i], groupTypeId, specTypeId, true));
 #else
 
-                    AddableParameterDatas[i].FamParameter = GetOrCreateFamilyParameter(AddableParameterDatas[i].FullName, parGroup, parType, true);
-                    if (_existParNames.Contains(AddableParameterDatas[i].DefName))
-                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == AddableParameterDatas[i].DefName));
+                    AddableParameterDatas[i].FamParameter = _fm.GetOrCreateFamilyParameter(AddableParameterDatas[i].NameCreation, parGroup, parType, true, out _);
+                    if (_existParNames.Contains(AddableParameterDatas[i].NameDef))
+                        _reorderedParameters.RemoveAt(_reorderedParameters.FindIndex(p => p.Definition.Name == AddableParameterDatas[i].NameDef));
                     _reorderedParameters.Insert(index, AddableParameterDatas[i].FamParameter);
 #endif
-                }
+                });
 
                 //Сортировка
                 _fm.ReorderParameters(_reorderedParameters);
@@ -162,13 +177,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 string formula;
                 string description;
                 object value;
+                bool next;
 
                 //Редактирование формул, подсказок, значений по умолчанию основных параметров - ВНИМАНИЕ! - перезаписывает все существующие значения
-                for (int i = 0; i < AddableParameterDatas.Count(); i++)
+                progressBar.Run($"Редактирование формул, подсказок, значений по умолчанию...", Enumerable.Range(0, AddableParameterDatas.Count()), (i) =>
                 {
                     formula = null;
                     description = null;
                     value = null;
+                    next = false;
 
                     switch (i)
                     {
@@ -177,7 +194,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 1:
-                            formula = $@"not({AddableParameterDatas[0].DefName})";
+                            formula = $@"not({AddableParameterDatas[0].NameDef})";
                             break;
 
                         case 2:
@@ -202,11 +219,11 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 7:
-                            formula = $@"if({AddableParameterDatas[0].DefName}, {AddableParameterDatas[4].DefName}, ""<Не используется>"")";
+                            formula = $@"if({AddableParameterDatas[0].NameDef}, {AddableParameterDatas[4].NameDef}, ""<Не используется>"")";
                             break;
 
                         case 8:
-                            formula = $@"if(Это ИЗДЕЛИЕ, {AddableParameterDatas[5].DefName}, """")";
+                            formula = $@"if(Это ИЗДЕЛИЕ, {AddableParameterDatas[5].NameDef}, """")";
                             break;
 
                         case 9:
@@ -217,13 +234,13 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 11:
-                            formula = $@"if(and({AddableParameterDatas[0].DefName}, {AddableParameterDatas[2].DefName}), 
-                                         if({AddableParameterDatas[3].DefName}, """",{AddableParameterDatas[9].DefName}), {AddableParameterDatas[7].DefName})";
+                            formula = $@"if(and({AddableParameterDatas[0].NameDef}, {AddableParameterDatas[2].NameDef}), 
+                                         if({AddableParameterDatas[3].NameDef}, """",{AddableParameterDatas[9].NameDef}), {AddableParameterDatas[7].NameDef})";
                             break;
 
                         case 12:
-                            formula = $@"if(and({AddableParameterDatas[0].DefName}, {AddableParameterDatas[2].DefName}), 
-                                         if({AddableParameterDatas[3].DefName}, ""_"",{AddableParameterDatas[10].DefName}), {AddableParameterDatas[8].DefName})";
+                            formula = $@"if(and({AddableParameterDatas[0].NameDef}, {AddableParameterDatas[2].NameDef}), 
+                                         if({AddableParameterDatas[3].NameDef}, ""_"",{AddableParameterDatas[10].NameDef}), {AddableParameterDatas[8].NameDef})";
                             break;
 
                         case 13:
@@ -238,11 +255,11 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 16:
-                            formula = $@"if({AddableParameterDatas[1].DefName}, {AddableParameterDatas[4].DefName}, {AddableParameterDatas[14].DefName})";
+                            formula = $@"if({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[4].NameDef}, {AddableParameterDatas[14].NameDef})";
                             break;
 
                         case 17:
-                            formula = $@"if({AddableParameterDatas[1].DefName}, {AddableParameterDatas[5].DefName}, {AddableParameterDatas[15].DefName})";
+                            formula = $@"if({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[5].NameDef}, {AddableParameterDatas[15].NameDef})";
                             break;
 
                         case 18:
@@ -253,15 +270,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 20:
-                            formula = $@"if(and({AddableParameterDatas[1].DefName}, {AddableParameterDatas[2].DefName}), 
-                                         if({AddableParameterDatas[3].DefName}, """", 
-                                            {AddableParameterDatas[18].DefName}), {AddableParameterDatas[16].DefName})";
+                            formula = $@"if(and({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[2].NameDef}), 
+                                         if({AddableParameterDatas[3].NameDef}, """", 
+                                            {AddableParameterDatas[18].NameDef}), {AddableParameterDatas[16].NameDef})";
                             break;
 
                         case 21:
-                            formula = $@"if(and({AddableParameterDatas[1].DefName}, {AddableParameterDatas[2].DefName}), 
-                                         if({AddableParameterDatas[3].DefName}, """", 
-                                            {AddableParameterDatas[19].DefName}), {AddableParameterDatas[17].DefName})";
+                            formula = $@"if(and({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[2].NameDef}), 
+                                         if({AddableParameterDatas[3].NameDef}, """", 
+                                            {AddableParameterDatas[19].NameDef}), {AddableParameterDatas[17].NameDef})";
                             break;
 
                         case 22:
@@ -271,13 +288,26 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                         //Параметры, отвечающие за назначение главной детали изделия/конструкции - пропускаются,
                         //логика работы этих параметров определяется в каждом случае индивидуально.
                         case 23:
-                            continue;
+                            if (Default.AllowSetMainItemElementFormula)
+                            {
+                                formula = $@"and({AddableParameterDatas[0].NameDef}, {AddableParameterDatas[2].NameDef}, 
+                                                    or({AddableParameterDatas[25].NameDef}, not({AddableParameterDatas[3].NameDef})))";
+                                break;
+                            }
+                            else next = true; break;
                         case 24:
                             formula = "\"===\"";
                             break;
                         case 25:
+                            next = true; break;
                         case 26:
-                            continue;
+                            if (Default.AllowSetMainElementFormula)
+                            {
+                                formula = $@"and({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[2].NameDef}, 
+                                                    or({AddableParameterDatas[25].NameDef}, not({AddableParameterDatas[3].NameDef})))";
+                                break;
+                            }
+                            else next = true; break;
 
                         case 27:
                             formula = "\"===\"";
@@ -292,9 +322,9 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 30:
-                            formula = $@"if({AddableParameterDatas[0].DefName}, if({AddableParameterDatas[2].DefName}, 
-                                         if({AddableParameterDatas[3].DefName}, """", {AddableParameterDatas[29].DefName}), 
-                                            {AddableParameterDatas[28].DefName}), ""<Не используется>"")";
+                            formula = $@"if({AddableParameterDatas[0].NameDef}, if({AddableParameterDatas[2].NameDef}, 
+                                         if({AddableParameterDatas[3].NameDef}, """", {AddableParameterDatas[29].NameDef}), 
+                                            {AddableParameterDatas[28].NameDef}), ""<Не используется>"")";
                             break;
 
                         case 31:
@@ -310,75 +340,53 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                             break;
 
                         case 34:
-                            formula = $@"if(and({AddableParameterDatas[1].DefName}, {AddableParameterDatas[2].DefName}), 
-                                            {AddableParameterDatas[33].DefName}, {AddableParameterDatas[32].DefName})";
+                            formula = $@"if(and({AddableParameterDatas[1].NameDef}, {AddableParameterDatas[2].NameDef}), 
+                                            {AddableParameterDatas[33].NameDef}, {AddableParameterDatas[32].NameDef})";
                             break;
                     }
 
-                    _fm.SetFormula(AddableParameterDatas[i].FamParameter, formula);
-                    if (!string.IsNullOrEmpty(description)) _fm.SetDescription(AddableParameterDatas[i].FamParameter, description);
-                    if (value != null)
+                    if (!next)
                     {
-                        switch (AddableParameterDatas[i].ParType)
+                        _fm.SetFormula(AddableParameterDatas[i].FamParameter, formula);
+                        if (!string.IsNullOrEmpty(description)) _fm.SetDescription(AddableParameterDatas[i].FamParameter, description);
+                        /*if (value != null)
                         {
-                            case ParameterType.Text: _fm.Set(AddableParameterDatas[i].FamParameter, (string)value); break;
-                            case ParameterType.YesNo: _fm.Set(AddableParameterDatas[i].FamParameter, (int)value); break;
-                        }
+                            switch (AddableParameterDatas[i].ParType)
+                            {
+                                case ParameterType.Text: _fm.Set(AddableParameterDatas[i].FamParameter, (string)value); break;
+                                case ParameterType.YesNo: _fm.Set(AddableParameterDatas[i].FamParameter, (int)value); break;
+                            }
+                        }*/
                     }
-                }
+                });
 
                 //Взаимосвязь параметров с выбранным элементом (ассоциация)
                 foreach (Element selectedElem in _selectedElems)
-                    foreach (AddableParameterData data in AddableParameterDatas)
+
+                    progressBar.Run($"Взаимосвязь параметров с выбранным элементом id={selectedElem.Id}...", AddableParameterDatas, (data) =>
                     {
-                        try 
-                        { 
-                            Parameter elemPar = selectedElem.get_Parameter(data.AssociateGuid); 
+                        try
+                        {
+                            Parameter elemPar = selectedElem.get_Parameter(data.AssociateGuid);
                             _fm.AssociateElementParameterToFamilyParameter(elemPar, data.FamParameter);
                         }
-                        catch { continue; }
-                    }
+                        catch { }
+                    });
 
                 //Установление значения "Тим элемента КМ" 6
-                foreach (Element selectedElem in _selectedElems)
+
+                progressBar.Run($"Установление значения \"Тим элемента КМ\" 6 для выбранных элементов...", _selectedElems, (selectedElem) =>
                 {
                     Parameter typeKMPar = selectedElem.get_Parameter(Guid.Parse(ADSK_Data_ElemTypeKM));
                     if (typeKMPar != null && !typeKMPar.IsReadOnly) typeKMPar.Set(
-                        selectedElem.get_Parameter(Guid.Parse(p_Amount)) != null ? 60 : 6
+                        selectedElem.get_Parameter(Guid.Parse(ADSK_Amount)) != null ? 60 : 6
                         );
-                }
+                });
                 
                 tx.Commit();
             }
 
             return Result.Succeeded;
         }
-
-#if R2023 || R2024 || R2025
-        private FamilyParameter GetOrCreateFamilyParameter(string parName, ForgeTypeId groupTypeId, ForgeTypeId specTypeId, bool isIntance)
-        {
-            if (_existParNames.Contains(parName)) return _fm.get_Parameter(parName);
-            else return _fm.AddParameter(parName, groupTypeId, specTypeId, true);
-        }
-#else
-        private FamilyParameter GetOrCreateFamilyParameter(string inputStr, BuiltInParameterGroup parGroup, ParameterType parType, bool isIntance)
-        {
-            if (Guid.TryParse(inputStr, out _))
-            {
-                FamilyParameterData fpd = FamilyStandardParameters.GetFPDOfGuid(inputStr, isIntance);
-                if (_existParNames.Contains(fpd.ExternalDefinition.Name)) return _fm.get_Parameter(fpd.ExternalDefinition);
-                else return _fm.AddParameter(fpd.ExternalDefinition, parGroup, isIntance);
-            }
-            else
-            {
-                if (_existParNames.Contains(inputStr)) return _fm.get_Parameter(inputStr);
-                else return _fm.AddParameter(inputStr, parGroup, parType, isIntance);
-            }
-            
-        }
-#endif
-
     }
 };
-
-

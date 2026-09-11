@@ -69,6 +69,21 @@ namespace OLPFamilyManageTools.FamilyManageParameters.ViewModels
             set { SetProperty(ref _defaultIdentNamePart, value); Default.IdentNamePart = value; }
         }
 
+        private bool _defaultAllowSetMainItemElementFormula;
+        public bool DefaultAllowSetMainItemElementFormula
+        {
+            get => _defaultAllowSetMainItemElementFormula;
+            set { SetProperty(ref _defaultAllowSetMainItemElementFormula, value); Default.AllowSetMainItemElementFormula = value; }
+        }
+
+        private bool _defaultAllowSetMainElementFormula;
+        public bool DefaultAllowSetMainElementFormula
+        {
+            get => _defaultAllowSetMainElementFormula;
+            set { SetProperty(ref _defaultAllowSetMainElementFormula, value); Default.AllowSetMainElementFormula = value; }
+        }
+
+
         public AddPartialScheduleParsVM() 
         {
             _parametersPrefix = Default.ParametersPrefix;
@@ -79,6 +94,8 @@ namespace OLPFamilyManageTools.FamilyManageParameters.ViewModels
             _defaultIdentName = Default.IdentName;
             _defaultIdentNameConstruction = Default.IdentNameConstruction;
             _defaultIdentNamePart = Default.IdentNamePart;
+            _defaultAllowSetMainItemElementFormula = Default.AllowSetMainItemElementFormula;
+            _defaultAllowSetMainElementFormula = Default.AllowSetMainElementFormula;
         }
     }
 }

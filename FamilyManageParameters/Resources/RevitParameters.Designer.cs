@@ -19,7 +19,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
     // с помощью такого средства, как ResGen или Visual Studio.
     // Чтобы добавить или удалить член, измените файл .ResX и снова запустите ResGen
     // с параметром /str или перестройте свой проект VS.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class RevitParameters {
@@ -61,6 +61,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 8d057bb3-6ccd-4655-9165-55526691fe3a.
+        /// </summary>
+        internal static string ADSK_Amount {
+            get {
+                return ResourceManager.GetString("ADSK_Amount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на e44ced8e-6502-4492-90ed-a9277be479db.
         /// </summary>
         internal static string ADSK_Data_ElemTypeKM {
@@ -97,11 +106,47 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 844a01e2-19fc-4dc5-baa0-a4bda30ef1f6.
+        /// </summary>
+        internal static string ADSK_Dims_InRunningMeters {
+            get {
+                return ResourceManager.GetString("ADSK_Dims_InRunningMeters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на eaa57141-68d3-4f89-8272-246328f8e77b.
+        /// </summary>
+        internal static string ADSK_Identity_Building {
+            get {
+                return ResourceManager.GetString("ADSK_Identity_Building", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на 8df083dd-dcf5-410c-b984-f3e38f4d4314.
+        /// </summary>
+        internal static string ADSK_Identity_MainConstrElement {
+            get {
+                return ResourceManager.GetString("ADSK_Identity_MainConstrElement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на 7b011a82-6ead-45ee-a188-7a7721dfb452.
         /// </summary>
         internal static string ADSK_Identity_MainItemElement {
             get {
                 return ResourceManager.GetString("ADSK_Identity_MainItemElement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на e6e0f5cd-3e26-485b-9342-23882b20eb43.
+        /// </summary>
+        internal static string ADSK_Identity_Name {
+            get {
+                return ResourceManager.GetString("ADSK_Identity_Name", resourceCulture);
             }
         }
         
@@ -115,6 +160,24 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на f194bf60-b880-4217-b793-1e0c30dda5e9.
+        /// </summary>
+        internal static string ADSK_Identity_Name_Short {
+            get {
+                return ResourceManager.GetString("ADSK_Identity_Name_Short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на c43fa9f2-df70-412d-aa0b-2c6106d5d7c0.
+        /// </summary>
+        internal static string ADSK_Identity_Name_StructureProfile {
+            get {
+                return ResourceManager.GetString("ADSK_Identity_Name_StructureProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на 3601a2b2-2cdc-4e35-bb35-1de1737c45a8.
         /// </summary>
         internal static string ADSK_Identity_Name_Text1 {
@@ -124,11 +187,11 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на c43fa9f2-df70-412d-aa0b-2c6106d5d7c0.
+        ///   Ищет локализованную строку, похожую на 9c98831b-9450-412d-b072-7d69b39f4029.
         /// </summary>
-        internal static string ADSK_Identity_NameStructureProfile {
+        internal static string ADSK_Identity_SheetReference {
             get {
-                return ResourceManager.GetString("ADSK_Identity_NameStructureProfile", resourceCulture);
+                return ResourceManager.GetString("ADSK_Identity_SheetReference", resourceCulture);
             }
         }
         
@@ -142,6 +205,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 5d369dfb-17a2-4ae2-a1a1-bdfc33ba7405.
+        /// </summary>
+        internal static string ADSK_Mark_Construction {
+            get {
+                return ResourceManager.GetString("ADSK_Mark_Construction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на 3e5e3615-7f31-4464-93db-2e53bb3f99e2.
         /// </summary>
         internal static string ADSK_Mark_ElemTakeoff {
@@ -151,11 +223,38 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 92ae0425-031b-40a9-8904-023f7389963b.
+        /// </summary>
+        internal static string ADSK_Mark_Item {
+            get {
+                return ResourceManager.GetString("ADSK_Mark_Item", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на 32989501-0d17-4916-8777-da950841c6d7.
+        /// </summary>
+        internal static string ADSK_Mass {
+            get {
+                return ResourceManager.GetString("ADSK_Mass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на d979a266-c540-434d-8574-f503ccbb72c1.
         /// </summary>
         internal static string ADSK_MassPerLength {
             get {
                 return ResourceManager.GetString("ADSK_MassPerLength", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на 8b5e61a2-b091-491c-8092-0b01a55d4f44.
+        /// </summary>
+        internal static string ADSK_Material {
+            get {
+                return ResourceManager.GetString("ADSK_Material", resourceCulture);
             }
         }
         
@@ -171,9 +270,9 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         /// <summary>
         ///   Ищет локализованную строку, похожую на dbe7f282-3606-44cf-ac51-0f274c34c07b.
         /// </summary>
-        internal static string ADSK_Material_Ref {
+        internal static string ADSK_Material_Reference {
             get {
-                return ResourceManager.GetString("ADSK_Material_Ref", resourceCulture);
+                return ResourceManager.GetString("ADSK_Material_Reference", resourceCulture);
             }
         }
         
@@ -210,6 +309,15 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         internal static string OLP_Identity_BuildingSection {
             get {
                 return ResourceManager.GetString("OLP_Identity_BuildingSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на f59036bb-fa3d-40a8-bcf6-f6bbc54f26b6.
+        /// </summary>
+        internal static string OLP_Identity_Level {
+            get {
+                return ResourceManager.GetString("OLP_Identity_Level", resourceCulture);
             }
         }
         
@@ -304,15 +412,6 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на 8d057bb3-6ccd-4655-9165-55526691fe3a.
-        /// </summary>
-        internal static string p_Amount {
-            get {
-                return ResourceManager.GetString("p_Amount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на 9b679ab7-ea2e-49ce-90ab-0549d5aa36ff.
         /// </summary>
         internal static string p_Dims_Diameter {
@@ -336,15 +435,6 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         internal static string p_Dims_Height {
             get {
                 return ResourceManager.GetString("p_Dims_Height", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 844a01e2-19fc-4dc5-baa0-a4bda30ef1f6.
-        /// </summary>
-        internal static string p_Dims_InRunningMeters {
-            get {
-                return ResourceManager.GetString("p_Dims_InRunningMeters", resourceCulture);
             }
         }
         
@@ -376,42 +466,6 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на eaa57141-68d3-4f89-8272-246328f8e77b.
-        /// </summary>
-        internal static string p_Identity_Building {
-            get {
-                return ResourceManager.GetString("p_Identity_Building", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на f59036bb-fa3d-40a8-bcf6-f6bbc54f26b6.
-        /// </summary>
-        internal static string p_Identity_Level {
-            get {
-                return ResourceManager.GetString("p_Identity_Level", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 8df083dd-dcf5-410c-b984-f3e38f4d4314.
-        /// </summary>
-        internal static string p_Identity_MainElement {
-            get {
-                return ResourceManager.GetString("p_Identity_MainElement", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на e6e0f5cd-3e26-485b-9342-23882b20eb43.
-        /// </summary>
-        internal static string p_Identity_Name {
-            get {
-                return ResourceManager.GetString("p_Identity_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на .
         /// </summary>
         internal static string p_Identity_Number_OfPile {
@@ -426,15 +480,6 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         internal static string p_Identity_Section {
             get {
                 return ResourceManager.GetString("p_Identity_Section", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 9c98831b-9450-412d-b072-7d69b39f4029.
-        /// </summary>
-        internal static string p_Identity_SheetReference {
-            get {
-                return ResourceManager.GetString("p_Identity_SheetReference", resourceCulture);
             }
         }
         
@@ -493,47 +538,11 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на 5d369dfb-17a2-4ae2-a1a1-bdfc33ba7405.
-        /// </summary>
-        internal static string p_Mark_Construction {
-            get {
-                return ResourceManager.GetString("p_Mark_Construction", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 92ae0425-031b-40a9-8904-023f7389963b.
-        /// </summary>
-        internal static string p_Mark_Item {
-            get {
-                return ResourceManager.GetString("p_Mark_Item", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на .
         /// </summary>
         internal static string p_Mark_Void {
             get {
                 return ResourceManager.GetString("p_Mark_Void", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 32989501-0d17-4916-8777-da950841c6d7.
-        /// </summary>
-        internal static string p_Mass {
-            get {
-                return ResourceManager.GetString("p_Mass", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 8b5e61a2-b091-491c-8092-0b01a55d4f44.
-        /// </summary>
-        internal static string p_Material {
-            get {
-                return ResourceManager.GetString("p_Material", resourceCulture);
             }
         }
         

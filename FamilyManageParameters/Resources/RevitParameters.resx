@@ -137,7 +137,7 @@
     <value>86d9bdff-680f-499d-b4fe-3c15bd427464</value>
     <comment>Материал. Тип подсчета</comment>
   </data>
-  <data name="ADSK_Material_Ref" xml:space="preserve">
+  <data name="ADSK_Material_Reference" xml:space="preserve">
     <value>dbe7f282-3606-44cf-ac51-0f274c34c07b</value>
     <comment>Материал. Обозначение</comment>
   </data>
@@ -321,7 +321,7 @@
     <value />
     <comment>Эталон</comment>
   </data>
-  <data name="p_Amount" xml:space="preserve">
+  <data name="ADSK_Amount" xml:space="preserve">
     <value>8d057bb3-6ccd-4655-9165-55526691fe3a</value>
     <comment>Количество</comment>
   </data>
@@ -337,7 +337,7 @@
     <value>da753fe3-ecfa-465b-9a2c-02f55d0c2ff1</value>
     <comment>Размер. Высота</comment>
   </data>
-  <data name="p_Dims_InRunningMeters" xml:space="preserve">
+  <data name="ADSK_Dims_InRunningMeters" xml:space="preserve">
     <value>844a01e2-19fc-4dc5-baa0-a4bda30ef1f6</value>
     <comment>Размер. В погонных метрах</comment>
   </data>
@@ -353,19 +353,19 @@
     <value>8f2e4f93-9472-4941-a65d-0ac468fd6a5d</value>
     <comment>Размер. Ширина</comment>
   </data>
-  <data name="p_Identity_Building" xml:space="preserve">
+  <data name="ADSK_Identity_Building" xml:space="preserve">
     <value>eaa57141-68d3-4f89-8272-246328f8e77b</value>
     <comment>Номер здания</comment>
   </data>
-  <data name="p_Identity_Level" xml:space="preserve">
+  <data name="OLP_Identity_Level" xml:space="preserve">
     <value>f59036bb-fa3d-40a8-bcf6-f6bbc54f26b6</value>
     <comment>Этаж</comment>
   </data>
-  <data name="p_Identity_MainElement" xml:space="preserve">
+  <data name="ADSK_Identity_MainConstrElement" xml:space="preserve">
     <value>8df083dd-dcf5-410c-b984-f3e38f4d4314</value>
     <comment>Главная деталь конструкции</comment>
   </data>
-  <data name="p_Identity_Name" xml:space="preserve">
+  <data name="ADSK_Identity_Name" xml:space="preserve">
     <value>e6e0f5cd-3e26-485b-9342-23882b20eb43</value>
     <comment>Наименование</comment>
   </data>
@@ -377,7 +377,7 @@
     <value />
     <comment>Блок</comment>
   </data>
-  <data name="p_Identity_SheetReference" xml:space="preserve">
+  <data name="ADSK_Identity_SheetReference" xml:space="preserve">
     <value>9c98831b-9450-412d-b072-7d69b39f4029</value>
     <comment>Обозначение</comment>
   </data>
@@ -405,11 +405,11 @@
     <value />
     <comment>Маркировка составная. Текст 2</comment>
   </data>
-  <data name="p_Mark_Construction" xml:space="preserve">
+  <data name="ADSK_Mark_Construction" xml:space="preserve">
     <value>5d369dfb-17a2-4ae2-a1a1-bdfc33ba7405</value>
     <comment>Марка конструкции</comment>
   </data>
-  <data name="p_Mark_Item" xml:space="preserve">
+  <data name="ADSK_Mark_Item" xml:space="preserve">
     <value>92ae0425-031b-40a9-8904-023f7389963b</value>
     <comment>Марка изделия</comment>
   </data>
@@ -417,11 +417,11 @@
     <value />
     <comment>Марка проема</comment>
   </data>
-  <data name="p_Mass" xml:space="preserve">
+  <data name="ADSK_Mass" xml:space="preserve">
     <value>32989501-0d17-4916-8777-da950841c6d7</value>
     <comment>Масса</comment>
   </data>
-  <data name="p_Material" xml:space="preserve">
+  <data name="ADSK_Material" xml:space="preserve">
     <value>8b5e61a2-b091-491c-8092-0b01a55d4f44</value>
     <comment>Материал</comment>
   </data>
@@ -489,7 +489,7 @@
     <value>4f9a558c-61b9-4c38-a08c-a25465aa8abd</value>
     <comment>Номер секции</comment>
   </data>
-  <data name="ADSK_Identity_NameStructureProfile" xml:space="preserve">
+  <data name="ADSK_Identity_Name_StructureProfile" xml:space="preserve">
     <value>c43fa9f2-df70-412d-aa0b-2c6106d5d7c0</value>
     <comment>Наименование профиля</comment>
   </data>
@@ -516,5 +516,9 @@
   <data name="ADSK_RowHeight" xml:space="preserve">
     <value>82ce3700-d9cf-4c34-9250-fe919853c3aa</value>
     <comment>Высота строки - изображение</comment>
+  </data>
+  <data name="ADSK_Identity_Name_Short" xml:space="preserve">
+    <value>f194bf60-b880-4217-b793-1e0c30dda5e9</value>
+    <comment>Наименование краткое</comment>
   </data>
 </root>

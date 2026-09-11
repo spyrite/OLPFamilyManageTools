@@ -118,5 +118,29 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Properties {
                 this["MarkPart"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AllowSetMainItemElementFormula {
+            get {
+                return ((bool)(this["AllowSetMainItemElementFormula"]));
+            }
+            set {
+                this["AllowSetMainItemElementFormula"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AllowSetMainElementFormula {
+            get {
+                return ((bool)(this["AllowSetMainElementFormula"]));
+            }
+            set {
+                this["AllowSetMainElementFormula"] = value;
+            }
+        }
     }
 }
