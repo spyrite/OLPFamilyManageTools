@@ -101,7 +101,7 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 }
 
                 //Корректировка групп и финальная сортировка
-                _fm.RegroupParameters(_allParameterDatas.ToDictionary(d => d.Guid.ToString(), d => d.ParGroup));
+                _fm.RegroupParameters(_existParameterDatas.ToDictionary(d => d.Guid.ToString(), d => d.ParGroup));
                 _fm.ReorderParametersByNameList([.. _allParameterDatas.Select(d => d.NameCreation)]);
 
                 tx.Commit();

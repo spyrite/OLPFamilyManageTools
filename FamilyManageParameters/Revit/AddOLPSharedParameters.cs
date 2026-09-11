@@ -1,15 +1,15 @@
-﻿using Autodesk.Revit.Attributes;
+﻿using Autodesk.Revit.ApplicationServices;
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using OLPFamilyManageTools.FamilyManageParameters.Customs;
 using OLPFamilyManageTools.FamilyManageParameters.Resources;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
-
-using static OLPFamilyManageTools.FamilyManageParameters.Properties.AddOLPSharedParameters;
+using Application = Autodesk.Revit.ApplicationServices.Application;
 
 namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 {
@@ -26,19 +26,24 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
     [Transaction(TransactionMode.Manual)]
     public class AddOLPSharedParameters : IExternalCommand
     {
-        
+        private readonly string _familyWithParametersPath = @"\\Diskstation\производство\Ревит\REVIT_SETUP\02_Семейства\02_ОСК\OLP_Общие параметры ОСК.rfa";
+        private Document _famParDoc;
+        private UIApplication _uiapp;
+        private Application _app;
         private UIDocument _uidoc;
         private Document _doc;
         private FamilyManager _fm;
         private FamilyKind _familyKind;
+        
+        private List<FamilyParameterData> _allOrderedParameterDatas;
         private List<FamilyParameterData> _addableParameterDatas;
-
-        private List<string> _existParNames;
-        private List<string> _orderedSharedParameters;
+        private List<FamilyParameterData> _existParameterDatas;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             #region Инициализация
+            _uiapp = commandData.Application;
+            _app = _uiapp.Application;
             _uidoc = commandData.Application.ActiveUIDocument;
             _doc = _uidoc.Document;
 
@@ -54,24 +59,39 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
                 return Result.Cancelled;
             }
 
-
             _fm = _doc.FamilyManager;
-            _existParNames = [];
+            _existParameterDatas = [];
             _familyKind = int.TryParse(_doc.Title.Split('_').First(), out int modeInt) 
                 && modeInt >= 311 && modeInt <= 314
                 ? (FamilyKind)modeInt 
                 : FamilyKind.Unknow;
+            #endregion
 
-            // ИСПРАВЛЕНИЕ 1: Безопасный синхронный вызов HTTP-запроса с обработкой ошибок
+            #region Чтение параметров из семейства
+            if (File.Exists(_familyWithParametersPath))
+            {
+                _famParDoc = _app.OpenDocumentFile(ModelPathUtils.ConvertUserVisiblePathToModelPath(_familyWithParametersPath), new OpenOptions());
+                if (_famParDoc == null)
+                {
+                    message = "Не удалось открыть семейство по пути: " + _familyWithParametersPath;
+                    return Result.Failed;
+                }
+            }
+            else 
+            {
+                message = "Не найден файл семейства по пути: " + _familyWithParametersPath;
+                return Result.Failed;
+            }
+
             try
             {
-                _orderedSharedParameters = GoogleSheetParameterReader
-                    .GetOrderedParameterDatasAsync("1HWJAeUqj0wW3_f4OnZuA-kiK1delH4Q33Pr-RUsy1r4")
-                    .GetAwaiter().GetResult();
+                _allOrderedParameterDatas = [.. _famParDoc.FamilyManager.GetParameters()
+                    .Where(p => p.IsShared)
+                    .Select(p => new FamilyParameterData(p))];
             }
             catch (Exception ex)
             {
-                message = $"Ошибка при загрузке параметров из Google Таблицы: {ex.Message}";
+                message = $"Ошибка при чтении параметров из семейства:\n\n{ex.Message}";
                 return Result.Failed;
             }
 
@@ -151,27 +171,24 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Revit
 
             #endregion
 
-            using(Transaction tx = new(_doc, "OLP: Добавление общих параметров"))
+            using (Transaction tx = new(_doc, "OLP: Добавление общих параметров"))
             {
                 tx.Start();
 
-                //Добавление параметров
-                foreach (FamilyParameterData fpd in _addableParameterDatas)
+                foreach (FamilyParameterData data in _addableParameterDatas)
                 {
-                    FamilyParameter fPar = _fm.GetOrCreateFamilyParameter(fpd, out bool isExist);
-                    if (isExist) _existParNames.Add(fPar.Definition.Name);
+                    _fm.GetOrCreateFamilyParameter(data, out bool isExist);
+                    if (isExist) _existParameterDatas.Add(data);
                 }
 
-                //Перегруппировка параметров
-                _fm.RegroupParameters();
-
-                //Пересортировка параметров
-                _fm.ReorderParametersByNameList(_orderedSharedParameters);
+                //Корректировка групп и финальная сортировка
+                _fm.RegroupParameters(_existParameterDatas.ToDictionary(d => d.Guid.ToString(), d => d.ParGroup));
+                _fm.ReorderParametersByNameList([.. _allOrderedParameterDatas.Select(d => d.NameCreation)]);
 
                 tx.Commit();
-            }          
+            }
 
-            if (_existParNames.Any()) MessageBox.Show("Cледующие параметры уже существуют:\n\n" + string.Join("\n", _existParNames), "Предупреждение");
+            if (_existParameterDatas.Any()) MessageBox.Show("Cледующие параметры уже существуют:\n\n" + string.Join("\n", _addableParameterDatas.Select(d => d.NameCreation)), "Предупреждение");
 
             return Result.Succeeded;
         }

@@ -120,6 +120,17 @@ namespace OLPFamilyManageTools.FamilyManageParameters.Resources
             ParGroup = GetBuiltInParameterGroup(parGroupName);
         }
 
+        public FamilyParameterData(FamilyParameter famPar)
+        {
+            FamParameter = famPar;
+            ParGroup = famPar.Definition.ParameterGroup;
+            ParType = famPar.Definition.ParameterType;
+            IsInstance = famPar.IsInstance;
+            Guid = famPar.IsShared ? famPar.GUID : Guid.Empty;
+            ExternalDefinition = famPar.IsShared ? GetExternalDefinition(famPar.GUID) : null;
+            NameCreation = ExternalDefinition != null ? ExternalDefinition.Name : famPar.Definition.Name;
+        }
+
         public static bool InitializeForShared(Document doc, string sharedParametersFilename)
         {
             string oldSPF = doc.Application.SharedParametersFilename;
